@@ -967,6 +967,26 @@ class Handler(BaseHTTPRequestHandler):
                     self._json({"error":"You can only access assessments for requisitions assigned to you."},HTTPStatus.FORBIDDEN);return
                 rows=conn.execute(query,params).fetchall()
             self._json({"assignments":[dict(row) for row in rows]});return
+        assessment_template=re.fullmatch(r"/api/assessments/(\d+)",path)
+        if assessment_template:
+            if user["role"] not in {"hr","manager"}:self._json({"error":"Only HR and hiring managers can view saved assessment questions."},HTTPStatus.FORBIDDEN);return
+            assessment_id=int(assessment_template.group(1))
+            with db() as conn:
+                row=conn.execute("""SELECT a.id,a.job_id,a.title,a.instructions,a.delivery_mode,a.duration_minutes,a.status,
+                    a.created_at,a.updated_at,j.title AS job_title,j.manager_id FROM assessments a JOIN jobs j ON j.id=a.job_id WHERE a.id=?""",(assessment_id,)).fetchone()
+                if not row:self._json({"error":"Assessment not found."},HTTPStatus.NOT_FOUND);return
+                if user["role"]=="manager" and row["manager_id"]!=user["id"]:
+                    self._json({"error":"You can only view assessments for requisitions assigned to you."},HTTPStatus.FORBIDDEN);return
+                questions=conn.execute("""SELECT id,position,section,question_type,difficulty,prompt,choices_json,
+                    correct_option_id,starter_code,points FROM assessment_questions WHERE assessment_id=? ORDER BY position""",(assessment_id,)).fetchall()
+            payload=[]
+            for q in questions:
+                payload.append({"id":q["id"],"position":q["position"],"section":q["section"],"question_type":q["question_type"],
+                    "difficulty":q["difficulty"],"prompt":q["prompt"],"choices":json.loads(q["choices_json"] or "[]"),
+                    "correct_option_id":q["correct_option_id"],"starter_code":q["starter_code"],"points":q["points"]})
+            assessment={key:row[key] for key in ("id","job_id","title","instructions","delivery_mode","duration_minutes","status","created_at","updated_at","job_title")}
+            assessment["questions"]=payload
+            self._json({"assessment":assessment});return
         assignment_detail=re.fullmatch(r"/api/assessments/assignments/(\d+)",path)
         if assignment_detail:
             assignment_id=int(assignment_detail.group(1))

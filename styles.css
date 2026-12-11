@@ -49,8 +49,8 @@
 .assessment-card-head h2 { margin:2px 0 5px; font:700 15px Manrope; color:#263a53; }
 .assessment-card-head p,.assessment-instructions { margin:0; color:#718198; font-size:10px; line-height:1.55; }
 .assessment-instructions { margin-top:12px; padding:10px 12px; border-radius:8px; background:#f7f9fc; }
-.assessment-card-foot { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:15px; padding-top:13px; border-top:1px solid #eff2f5; color:#8290a2; font-size:10px; }
-.assessment-actions { display:flex; align-items:center; gap:7px; }
+.assessment-card-foot { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-top:15px; padding-top:13px; border-top:1px solid #eff2f5; color:#8290a2; font-size:10px; }
+.assessment-actions { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
 .assessment-count { display:grid; grid-template-columns:auto auto; column-gap:7px; align-items:center; font-size:9px; color:#8794a5; }
 .assessment-count strong { color:#344961; font:700 13px Manrope; text-align:right; }
 .assessment-question-list { display:grid; gap:12px; margin:18px 0 12px; }
@@ -68,7 +68,8 @@
 .assessment-answer li.correct-choice { background:#edf8f2; color:#24744f; font-weight:700; }
 .assessment-answer-text { padding-top:11px; border-top:1px solid #edf0f4; }
 .assessment-answer-text strong { display:block; margin-bottom:7px; font-size:10px; color:#52647b; }
-.assessment-answer-text pre { max-height:230px; overflow:auto; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:11px/1.55 Consolas,monospace; color:#32475f; }
+.assessment-answer-text pre,.assessment-template-code { max-height:230px; overflow:auto; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:11px/1.55 Consolas,monospace; color:#32475f; }
+.assessment-template-code { padding:10px; border-radius:8px; background:#f7f9fc; }
 .assessment-assignee-list { display:grid; gap:9px; }
 .assessment-assignee { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:11px; border:1px solid #edf0f4; border-radius:9px; }
 .assessment-assignee > div:first-child { display:grid; gap:5px; min-width:0; }
@@ -113,7 +114,7 @@
  .assessment-card-head,.assessment-card-foot,.assessment-assignee,.assessment-assignee > div:last-child { align-items:flex-start; flex-direction:column; }
  .assessment-card-foot { gap:10px; }
  .assessment-actions { width:100%; flex-wrap:wrap; }
- .assessment-count { display:none; }
+ .assessment-count { align-self:flex-start; }
  .assessment-camera-box { align-items:flex-start; flex-direction:column; }
  .assessment-progress { grid-template-columns:1fr auto; }
  .assessment-progress > div { grid-row:2; grid-column:1/-1; }
