@@ -1,0 +1,15 @@
+peoplecore.db
+peoplecore.db-shm
+peoplecore.db-wal
+ai/models/
+ai/review/
+.env
+.secrets/
+.vercel/
+__pycache__/
+*.py[cod]
+supabase/.temp/
+
+.vercel
+.env*
+!.env.example

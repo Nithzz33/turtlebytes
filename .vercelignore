@@ -1,0 +1,8 @@
+.env
+.env.local
+.env.*.local
+.secrets/
+peoplecore.db*
+__pycache__/
+ai/models/
+ai/review/
