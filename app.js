@@ -162,6 +162,78 @@ function renderAssessmentsPage() {
  const assessments=state.assessments||[];
  return `${heading('Assessments','Open an assessment to view its questions or assignments. Duplicate and edit a saved assessment to reuse it for another vacancy.',`<button class="btn btn-primary" data-create-assessment>＋ &nbsp;Create assessment</button>`)}<div class="notice assessment-notice"><strong>Where assignments appear</strong>Each card shows how many candidates are assigned. Choose <b>View assignments</b> to see candidate names and status, or <b>Assign candidates</b> to select active applicants for that vacancy. Saved questions are available under <b>View questions</b>.</div>${assessments.length?`<div class="assessment-list">${assessments.map(a=>`<article class="panel assessment-card"><div class="assessment-card-head"><div><div class="eyebrow">${esc(a.job_title)} · ${esc(a.status)}</div><h2>${esc(a.title)}</h2><p>${Number(a.question_count)} questions · ${esc(a.delivery_mode==='sequential'?'One question at a time':'All questions')} · ${Number(a.duration_minutes)} min</p></div><div class="assessment-count"><strong>${Number(a.assignment_count)}</strong><span>assigned</span><strong>${Number(a.submitted_count)}</strong><span>completed</span></div></div>${a.instructions?`<p class="assessment-instructions">${esc(a.instructions)}</p>`:''}<div class="assessment-card-foot"><span>Published ${dateShort(a.created_at)}</span><div class="assessment-actions"><button class="btn btn-quiet" data-assessment-questions="${Number(a.id)}">View questions</button><button class="btn btn-quiet" data-assessment-duplicate="${Number(a.id)}">Duplicate &amp; edit</button><button class="btn" data-assessment-assign="${Number(a.id)}">Assign candidates</button><button class="btn btn-primary" data-assessment-assignees="${Number(a.id)}">View assignments (${Number(a.assignment_count)})</button></div></div></article>`).join('')}</div>`:`<div class="panel empty-state"><strong>No saved assessments yet</strong><p>Create an assessment once. It will stay here so you can review its questions, view candidate assignments, or duplicate it for another vacancy.</p><button class="btn btn-primary" data-create-assessment style="margin-top:14px">Create assessment</button></div>`}`;
 }
+function makeAssessmentQuestionBank(section,rows) {
+ return rows.map(([prompt,options,answer])=>({section,question_type:'multiple_choice',difficulty:'intermediate',points:1,prompt,
+  choices:options.map((text,index)=>({id:String.fromCharCode(65+index),text})),correct_option_id:answer,starter_code:''}));
+}
+const aptitudeQuestionBank=makeAssessmentQuestionBank('aptitude',[
+ ['What is 25% of 480?',['100','120','140','160'],'B'],
+ ['Two numbers are in the ratio 3:5 and total 64. What is the smaller number?',['18','21','24','27'],'C'],
+ ['What is the mean of 18, 24, and 30?',['22','24','26','28'],'B'],
+ ['What simple interest accrues on $1,200 at 5% per year for 2 years?',['$60','$100','$120','$180'],'C'],
+ ['An item costs $80 before a 25% markup. What is its marked price?',['$90','$95','$100','$105'],'C'],
+ ['A car travels at 60 km/h for 2.5 hours. How far does it travel?',['120 km','135 km','150 km','180 km'],'C'],
+ ['If 3 people finish a task in 12 days at the same rate, how many days would 6 people take?',['4','6','8','9'],'B'],
+ ['Eight workers make 240 units in 6 hours. At the same rate, how long will 4 workers take to make 160 units?',['4 hours','6 hours','8 hours','10 hours'],'C'],
+ ['What is 2/3 of 3/4?',['1/3','1/2','2/3','3/8'],'B'],
+ ['A $200 item is discounted by 15%. What is its sale price?',['$160','$165','$170','$175'],'C'],
+ ['What amount results from investing $10,000 at 5% simple interest for one year?',['$10,050','$10,500','$10,550','$11,000'],'B'],
+ ['What is the least common multiple of 12 and 18?',['24','30','36','72'],'C'],
+ ['What is the greatest common divisor of 84 and 126?',['42','21','14','7'],'A'],
+ ['Solve 4x - 7 = 21. What is x?',['5','6','7','8'],'C'],
+ ['What number comes next: 5, 9, 13, 17, …?',['19','20','21','22'],'C'],
+ ['What is the area of a rectangle 12 cm long and 7 cm wide?',['72 cm²','78 cm²','84 cm²','96 cm²'],'C'],
+ ['A bag contains 3 red and 2 blue balls. What is the probability of drawing a blue ball?',['1/5','2/5','3/5','1/2'],'B'],
+ ['How many different ways can 3 distinct books be arranged on a shelf?',['3','6','9','12'],'B'],
+ ['What is the mean of 60, 70, 80, and 90?',['70','72.5','75','80'],'C'],
+ ['A $100 price rises by 10% and then falls by 10%. What is the final price?',['$90','$98','$100','$99'],'D'],
+ ['Thirty percent of a number is 45. What is the number?',['120','135','150','180'],'C'],
+ ['One pipe fills a tank in 6 hours and another in 3 hours. How long do they take together?',['2 hours','3 hours','4 hours','4.5 hours'],'A'],
+ ['Worker A completes a job in 8 hours and worker B in 12 hours. How long would they take together?',['4 hours','4.5 hours','4.8 hours','5 hours'],'C'],
+ ['If US$1 equals ₹80, how many rupees equal US$45?',['₹3,200','₹3,400','₹3,500','₹3,600'],'D'],
+ ['A train covers 210 km in 3.5 hours. What is its average speed?',['60 km/h','65 km/h','70 km/h','75 km/h'],'A'],
+ ['An item bought for $150 is sold for $180. What is the profit percentage on cost?',['15%','20%','25%','30%'],'B'],
+ ['If 15% of a salary is $9,000, what is the full salary?',['$45,000','$54,000','$60,000','$75,000'],'C'],
+ ['A fair six-sided die is rolled. What is the probability of getting a number greater than 4?',['1/6','1/3','1/2','2/3'],'B'],
+ ['What is 3/5 of 250?',['125','135','150','175'],'C'],
+ ['A drink contains 2 litres of juice and 3 litres of water. What percentage of the mixture is juice?',['20%','30%','35%','40%'],'D']
+]);
+const logicalReasoningQuestionBank=makeAssessmentQuestionBank('reasoning',[
+ ['What number comes next: 2, 6, 12, 20, 30, …?',['40','41','42','44'],'C'],
+ ['What letter comes next: A, C, F, J, O, …?',['T','U','V','W'],'B'],
+ ['Which number does not fit the pattern?',['8','27','64','100'],'D'],
+ ['A person walks 5 km east, 3 km north, then 5 km west. Where are they relative to the start?',['3 km north','3 km south','5 km east','At the start'],'A'],
+ ['All managers are employees. Some employees are engineers. Which conclusion must follow?',['Some managers are engineers','All engineers are managers','No managers are engineers','No definite conclusion about managers being engineers'],'D'],
+ ['What number comes next: 1, 4, 9, 16, 25, …?',['30','32','36','49'],'C'],
+ ['Book is to read as music is to …',['Write','Listen','Draw','Count'],'B'],
+ ['A must sit immediately before B, and C immediately after B. Who sits in the middle?',['A','B','C','Cannot be determined'],'B'],
+ ['What is the smaller angle between clock hands at 3:00?',['45°','60°','90°','120°'],'C'],
+ ['If today is Wednesday, what day will it be 10 days from now?',['Friday','Saturday','Sunday','Monday'],'B'],
+ ['All roses are flowers. Some flowers fade quickly. What follows necessarily?',['Some roses fade quickly','All flowers are roses','No roses fade quickly','No definite conclusion about roses fading'],'D'],
+ ['A woman has a daughter named Maya and is Ravi’s mother. Ravi is her only son. How is Ravi related to Maya?',['Brother','Father','Uncle','Cousin'],'A'],
+ ['What number comes next: 3, 6, 5, 10, 9, 18, …?',['16','17','19','20'],'B'],
+ ['What letter comes next: Z, X, U, Q, L, …?',['G','H','F','E'],'C'],
+ ['A sits immediately left of B, and C immediately right of B. Who is in the middle?',['A','C','B','Cannot be determined'],'C'],
+ ['Which statement must be true?',['Every square is a rectangle','Every rectangle is a square','No square is a rectangle','Some squares have three sides'],'A'],
+ ['R is scheduled before S, and T is scheduled after S. Who is first among the three?',['S','T','R','Cannot be determined'],'C'],
+ ['The pairs follow n → n²: 4 → 16, 5 → 25, 6 → 36. What pairs with 7?',['42','49','56','64'],'B'],
+ ['Seed is to plant as egg is to …',['Nest','Feather','Chick','Shell'],'C'],
+ ['What number comes next: 2, 3, 5, 8, 12, 17, …?',['21','22','23','24'],'C'],
+ ['In a code, each letter is replaced by the next letter: CAT becomes DBU. How is SUN written?',['TVN','TVO','RVM','UVO'],'B'],
+ ['No one may enter without an ID. Sam entered. What follows?',['Sam has an ID','Sam has no ID','Sam is a manager','Nothing can be inferred'],'A'],
+ ['Exactly one statement is true. A says “B is false.” B says “A and B are both true.” Which statement is true?',['A only','B only','Both','Neither'],'A'],
+ ['Some authors are teachers. All teachers are readers. What follows?',['All authors are readers','Some authors are readers','No authors are readers','All readers are teachers'],'B'],
+ ['All red boxes are heavy. Box X is red. What follows?',['Box X is heavy','Box X is light','All heavy objects are red','Nothing follows'],'A'],
+ ['A is taller than B, and B is taller than C. Who is tallest?',['A','B','C','Cannot be determined'],'A'],
+ ['What number comes next: 1, 1, 2, 3, 5, 8, …?',['11','12','13','14'],'C'],
+ ['All cups on the shelf are clean. Cup X is on the shelf. What follows?',['Cup X is clean','Cup X is dirty','All clean items are cups','Nothing follows'],'A'],
+ ['R is older than P, P is older than Q, and Q is older than S. Who is oldest?',['P','Q','R','S'],'C'],
+ ['If the alarm rings, the lights flash. The lights are not flashing. What follows logically?',['The alarm rang','The alarm did not ring','The lights are broken','Nothing can be inferred'],'B']
+]);
+function getAssessmentSampleEntries(){
+ return [...aptitudeQuestionBank.map(saved=>({section:'aptitude',difficulty:saved.difficulty,saved})),...logicalReasoningQuestionBank.map(saved=>({section:'reasoning',difficulty:saved.difficulty,saved})),{section:'coding',difficulty:'intermediate'},{section:'coding',difficulty:'advanced'}];
+}
+
 function questionEditorRow(index,section='aptitude',sample=false,difficulty='intermediate',saved=null) {
  const examples={
   aptitude:{type:'multiple_choice',difficulty:'intermediate',points:5,prompt:'A team of 5 reviewers processes 100 applications in 4 hours. At the same rate, how long would 10 reviewers take to process 100 applications?',choices:['1 hour','2 hours','4 hours','8 hours'],correct:'B'},
@@ -180,6 +252,12 @@ function questionEditorRow(index,section='aptitude',sample=false,difficulty='int
  const choiceText=q.choices.join('\n');
  return `<article class="assessment-question-editor" data-question-row><div class="assessment-question-top"><strong>Question <span data-question-number>${index}</span></strong><button type="button" class="btn btn-quiet btn-danger" data-remove-question>Remove</button></div><div class="form-grid"><div class="form-field"><label>Section</label><select data-q-section>${sectionOptions}</select></div><div class="form-field"><label>Question type</label><select data-q-type>${typeOptions}</select></div><div class="form-field"><label>Difficulty</label><select data-q-difficulty>${difficultyOptions}</select></div><div class="form-field"><label>Points</label><input data-q-points type="number" min="1" max="100" value="${q.points}" required /></div><div class="form-field full"><label>Question prompt *</label><textarea data-q-prompt required placeholder="Write the question and any constraints">${esc(q.prompt)}</textarea></div><div class="form-field full"><label>Answer choices · one per line</label><textarea data-q-choices placeholder="Choice one\nChoice two\nChoice three\nChoice four">${esc(choiceText)}</textarea><span class="form-hint">Multiple choice options receive IDs A, B, C… Enter 2–8 choices and select the correct ID.</span></div><div class="form-field"><label>Correct option ID</label><select data-q-correct>${['A','B','C','D','E','F','G','H'].map(id=>`<option ${q.correct===id?'selected':''}>${id}</option>`).join('')}</select></div><div class="form-field full"><label>Starter code · optional</label><textarea data-q-starter placeholder="Starter code shown to the candidate">${esc(q.starter||'')}</textarea><span class="form-hint">Coding answers are stored for human technical review and are never run by this application.</span></div></div></article>`;
 }
+function assessmentEntrySection(entry){return ['intermediate_coding','advanced_coding'].includes(entry.section)?'coding':entry.section;}
+function renderAssessmentQuestionGroups(entries){
+ const groups=[['aptitude','Section 1','Aptitude'],['reasoning','Section 2','Logical reasoning'],['coding','Section 3','Coding']];let questionNumber=0;
+ return groups.map(([section,number,label])=>{const rows=entries.filter(entry=>assessmentEntrySection(entry)===section);const rendered=rows.map(entry=>{questionNumber++;return questionEditorRow(questionNumber,entry.section,!entry.saved,entry.difficulty||'intermediate',entry.saved||null);}).join('');return `<section class="assessment-question-group" data-question-group="${section}"><header class="assessment-question-group-head"><div><span>${number}</span><strong>${label}</strong><small data-section-count>${rows.length} questions</small></div><button class="btn btn-quiet" type="button" data-add-question data-add-question-section="${section}">＋ Add question</button></header><div data-question-group-rows>${rendered}</div></section>`;}).join('');
+}
+function updateAssessmentQuestionNumbers(){app.querySelectorAll('[data-question-number]').forEach((node,index)=>node.textContent=String(index+1));app.querySelectorAll('[data-question-group]').forEach(group=>{const count=group.querySelectorAll('[data-question-row]').length,caption=group.querySelector('[data-section-count]');if(caption)caption.textContent=`${count} question${count===1?'':'s'}`;});}
 async function showAssessmentQuestions(assessmentId) {
  try {
   const {assessment}=await request(`/api/assessments/${Number(assessmentId)}`);
@@ -192,17 +270,19 @@ async function showAssessmentBuilder(templateId=null) {
  if(!roles.length){toast('Create or open a requisition before building an assessment.',true);return;}
  let template=null;if(templateId){try{const data=await request(`/api/assessments/${Number(templateId)}`);template=data.assessment;}catch(e){toast(e.message,true);return;}}
  const initialJob=roles.some(job=>Number(job.id)===Number(template?.job_id))?Number(template.job_id):Number(roles[0].id);
- const questionEntries=template?.questions?.length?template.questions.map(question=>({saved:question,section:question.section,difficulty:question.difficulty||'intermediate'})):[{section:'aptitude',difficulty:'intermediate'},{section:'reasoning',difficulty:'intermediate'},{section:'coding',difficulty:'intermediate'},{section:'coding',difficulty:'advanced'}];
+ const questionEntries=template?.questions?.length?template.questions.map(question=>({saved:question,section:question.section,difficulty:question.difficulty||'intermediate'})):getAssessmentSampleEntries();
  if(template?.questions?.length){
-  const normalized=questionEntries.map(entry=>({...entry,section:['intermediate_coding','advanced_coding'].includes(entry.section)?'coding':entry.section}));
-  if(!normalized.some(entry=>entry.section==='aptitude'))questionEntries.push({section:'aptitude',difficulty:'intermediate'});
-  if(!normalized.some(entry=>entry.section==='reasoning'))questionEntries.push({section:'reasoning',difficulty:'intermediate'});
+  const normalized=questionEntries.map(entry=>({...entry,section:assessmentEntrySection(entry)}));
+  const aptitudeCount=normalized.filter(entry=>entry.section==='aptitude').length,reasoningCount=normalized.filter(entry=>entry.section==='reasoning').length;
+  for(let index=aptitudeCount;index<30;index++)questionEntries.push({section:'aptitude',difficulty:'intermediate',saved:aptitudeQuestionBank[index]});
+  for(let index=reasoningCount;index<30;index++)questionEntries.push({section:'reasoning',difficulty:'intermediate',saved:logicalReasoningQuestionBank[index]});
   const codingLevels=new Set(normalized.filter(entry=>entry.section==='coding').map(entry=>entry.difficulty));
   if(!codingLevels.has('intermediate'))questionEntries.push({section:'coding',difficulty:'intermediate'});
   if(!codingLevels.has('advanced'))questionEntries.push({section:'coding',difficulty:'advanced'});
  }
- const questionRows=questionEntries.map((entry,index)=>questionEditorRow(index+1,entry.section,!entry.saved,entry.difficulty,entry.saved||null)).join('');
- const modal=document.createElement('div');modal.className='modal-backdrop';modal.innerHTML=`<section class="modal-card assessment-builder-modal" role="dialog" aria-modal="true" aria-labelledby="assessment-builder-title"><header class="modal-header"><div><div class="eyebrow">Assessment authoring</div><h2 id="assessment-builder-title">${template?'Duplicate and edit assessment':'Create role assessment'}</h2><p>${template?`Based on ${esc(template.title)}. Choose a vacancy, change questions, then save as a new assessment.`:'Three sections · Aptitude · Logical reasoning · Coding'}</p></div><button class="btn" type="button" data-close-modal aria-label="Close">✕</button></header><form id="assessment-builder-form" data-template-id="${template?Number(template.id):''}"><div class="modal-body"><div class="form-grid"><div class="form-field full"><label>Vacancy *</label><select name="job_id" required>${roles.map(j=>`<option value="${Number(j.id)}" ${Number(j.id)===initialJob?'selected':''}>${esc(j.title)} · ${esc(j.department)}</option>`).join('')}</select></div><div class="form-field"><label>Assessment name *</label><input name="title" required maxlength="180" value="${esc(template?`${template.title} (copy)`:'Aptitude, reasoning and coding assessment')}" /></div><div class="form-field"><label>Time limit (minutes)</label><input name="duration_minutes" type="number" min="5" max="360" value="${Number(template?.duration_minutes||60)}" required /></div><div class="form-field"><label>Question delivery</label><select name="delivery_mode"><option value="sequential" ${!template||template.delivery_mode==='sequential'?'selected':''}>One question at a time</option><option value="all_at_once" ${template?.delivery_mode==='all_at_once'?'selected':''}>All questions on one page</option></select></div><div class="form-field full"><label>Candidate instructions</label><textarea name="instructions" maxlength="4000" placeholder="Explain the format, materials allowed, and how to ask for accommodations.">${esc(template?.instructions||'Sample questions are provided for editing. Review each question for relevance to the selected role before publishing.')}</textarea></div></div><div class="assessment-question-list" data-question-list>${questionRows}</div><button class="btn" type="button" data-add-question>＋ Add another question</button><p class="form-hint">Existing questions are loaded for editing. Any missing aptitude, logical reasoning, intermediate coding, or advanced coding starter is added. The copy is saved separately so earlier candidate attempts remain unchanged.</p></div><div class="form-actions"><button class="btn" type="button" data-close-modal>Cancel</button><button class="btn btn-primary" type="submit">${template?'Create assessment copy':'Publish assessment'} →</button></div></form></section>`;
+ const questionRows=renderAssessmentQuestionGroups(questionEntries);
+ const defaultDuration=template?Math.max(Number(template.duration_minutes)||60,questionEntries.length>=62?120:5):120;
+ const modal=document.createElement('div');modal.className='modal-backdrop';modal.innerHTML=`<section class="modal-card assessment-builder-modal" role="dialog" aria-modal="true" aria-labelledby="assessment-builder-title"><header class="modal-header"><div><div class="eyebrow">Assessment authoring</div><h2 id="assessment-builder-title">${template?'Duplicate and edit assessment':'Create role assessment'}</h2><p>${template?`Based on ${esc(template.title)}. Choose a vacancy, edit its questions, and save a separate copy.`:'Three sections · 30 Aptitude · 30 Logical reasoning · Coding'}</p></div><button class="btn" type="button" data-close-modal aria-label="Close">✕</button></header><form id="assessment-builder-form" data-template-id="${template?Number(template.id):''}"><div class="modal-body"><div class="form-grid"><div class="form-field full"><label>Vacancy *</label><select name="job_id" required>${roles.map(j=>`<option value="${Number(j.id)}" ${Number(j.id)===initialJob?'selected':''}>${esc(j.title)} · ${esc(j.department)}</option>`).join('')}</select></div><div class="form-field"><label>Assessment name *</label><input name="title" required maxlength="180" value="${esc(template?`${template.title} (copy)`:'Aptitude, reasoning and coding assessment')}" /></div><div class="form-field"><label>Time limit (minutes)</label><input name="duration_minutes" type="number" min="5" max="360" value="${defaultDuration}" required /></div><div class="form-field"><label>Question delivery</label><select name="delivery_mode"><option value="sequential" ${!template||template.delivery_mode==='sequential'?'selected':''}>One question at a time</option><option value="all_at_once" ${template?.delivery_mode==='all_at_once'?'selected':''}>All questions on one page</option></select></div><div class="form-field full"><label>Candidate instructions</label><textarea name="instructions" maxlength="4000" placeholder="Explain the format, materials allowed, and how to ask for accommodations.">${esc(template?.instructions||'Review the questions and instructions for this vacancy before publishing.')}</textarea></div></div><div class="assessment-question-list" data-question-list>${questionRows}</div><p class="form-hint">Each new assessment starts with 30 Aptitude and 30 Logical reasoning questions, plus intermediate and advanced coding questions. You can edit or remove any question. Copies preserve earlier candidate attempts.</p></div><div class="form-actions"><button class="btn" type="button" data-close-modal>Cancel</button><button class="btn btn-primary" type="submit">${template?'Create assessment copy':'Publish assessment'} →</button></div></form></section>`;
  app.append(modal);modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-close-modal]'))modal.remove();});
 }
 async function showAssessmentAssign(assessmentId) {
@@ -382,8 +462,8 @@ app.addEventListener('click',async event=>{
  if(event.target.closest('[data-create-assessment]')){await showAssessmentBuilder();return;}
  const assessmentQuestions=event.target.closest('[data-assessment-questions]');if(assessmentQuestions){await showAssessmentQuestions(assessmentQuestions.dataset.assessmentQuestions);return;}
  const duplicateAssessment=event.target.closest('[data-assessment-duplicate]');if(duplicateAssessment){const id=Number(duplicateAssessment.dataset.assessmentDuplicate);duplicateAssessment.closest('.modal-backdrop')?.remove();await showAssessmentBuilder(id);return;}
- if(event.target.closest('[data-add-question]')){const list=app.querySelector('[data-question-list]');if(list){list.insertAdjacentHTML('beforeend',questionEditorRow(list.querySelectorAll('[data-question-row]').length+1));}return;}
- const removeQuestion=event.target.closest('[data-remove-question]');if(removeQuestion){removeQuestion.closest('[data-question-row]')?.remove();app.querySelectorAll('[data-question-number]').forEach((node,index)=>node.textContent=String(index+1));return;}
+ const addQuestion=event.target.closest('[data-add-question]');if(addQuestion){const section=addQuestion.dataset.addQuestionSection||'aptitude',group=addQuestion.closest('[data-question-group]'),rows=group?.querySelector('[data-question-group-rows]');if(rows){rows.insertAdjacentHTML('beforeend',questionEditorRow(app.querySelectorAll('[data-question-row]').length+1,section));updateAssessmentQuestionNumbers();}return;}
+ const removeQuestion=event.target.closest('[data-remove-question]');if(removeQuestion){removeQuestion.closest('[data-question-row]')?.remove();updateAssessmentQuestionNumbers();return;}
  const assignAssessment=event.target.closest('[data-assessment-assign]');if(assignAssessment){await showAssessmentAssign(assignAssessment.dataset.assessmentAssign);return;}
  const viewAssignees=event.target.closest('[data-assessment-assignees]');if(viewAssignees){await showAssessmentAssignees(viewAssignees.dataset.assessmentAssignees);return;}
  const reviewAssessment=event.target.closest('[data-review-assessment]');if(reviewAssessment){await showAssessmentReview(reviewAssessment.dataset.reviewAssessment);return;}
@@ -398,6 +478,7 @@ app.addEventListener('input',event=>{if(state.page==='assessment-session'&&event
 app.addEventListener('beforeinput',event=>{if(state.page==='assessment-session'&&event.inputType==='insertFromPaste'){event.preventDefault();recordAssessmentActivity('clipboard_paste');notifyClipboardBlocked('Pasting is disabled during this assessment.');}});
 for(const clipboardAction of ['copy','cut','paste'])document.addEventListener(clipboardAction,event=>{if(state.page!=='assessment-session')return;event.preventDefault();recordAssessmentActivity(`clipboard_${clipboardAction}`);notifyClipboardBlocked('Copy, cut and paste are disabled during this assessment.');},true);
 app.addEventListener('change',async event=>{
+ const questionSectionSelect=event.target.closest('[data-q-section]');if(questionSectionSelect){const row=questionSectionSelect.closest('[data-question-row]'),currentGroup=row?.closest('[data-question-group]'),targetRows=app.querySelector(`[data-question-group="${questionSectionSelect.value}"] [data-question-group-rows]`);if(row&&targetRows&&currentGroup!==targetRows.closest('[data-question-group]'))targetRows.append(row);updateAssessmentQuestionNumbers();return;}
  const cameraConsent=event.target.closest('[name="camera_consent"]');if(cameraConsent){const form=cameraConsent.closest('#assessment-start-form'),startButton=form?.querySelector('[data-camera-start]'),submitButton=form?.querySelector('button[type="submit"]'),container=form?.querySelector('[data-camera-container]');state.cameraConsent=Boolean(cameraConsent.checked);if(!state.cameraConsent){stopLocalCamera();if(container)container.textContent='Enable camera consent to run the camera check.';if(startButton)startButton.disabled=true;if(submitButton)submitButton.disabled=true;}else if(startButton){startButton.disabled=cameraReady();}return;}
  const assessmentSection=event.target.closest('[data-session-question]');if(assessmentSection&&state.page==='assessment-session'){queueAssessmentAutosave(assessmentSection.dataset.sessionQuestion);return;}
  const resumeInput=event.target.closest('[data-resume-upload]');if(resumeInput){const file=resumeInput.files?.[0];if(!file)return;const id=Number(resumeInput.dataset.resumeUpload);resumeInput.disabled=true;try{if(file.size>state.maxResumeBytes)throw new Error(`Resume files must be ${resumeSizeLabel()} or smaller.`);const result=await request(`/api/applications/${id}/resume`,{method:'PUT',body:JSON.stringify({resume_file:{filename:file.name,base64:await encodeFile(file)}})});toast(`Resume updated. Refreshed role match: ${result.match_score}%.`);await loadData();renderShell();}catch(e){toast(e.message,true);resumeInput.disabled=false;resumeInput.value='';}return;}
